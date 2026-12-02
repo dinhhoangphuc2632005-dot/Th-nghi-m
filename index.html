@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音原视频 · 文字叠加</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", serif;
+    overflow: hidden;
+  }
+
+  /* 9:16 手机竖屏容器 */
+  #container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    max-width: calc(100vh * 9 / 16);
+    max-height: calc(100vw * 16 / 9);
+    background: #000;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* 抖音原生 iframe 播放器（无边框铺满） */
+  .douyin-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    z-index: 1;
+  }
+
+  /* 文字叠加层（保证不被 iframe 挡掉点击，但文字可见） */
+  #textLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0 8%;
+    pointer-events: none; /* 让鼠标点击能穿透到下方视频播放器 */
+  }
+
+  /* 每一行文字的基础样式 */
+  .line {
+    color: #ffffff;
+    font-size: clamp(18px, 4.8vw, 30px);
+    line-height: 1.8;
+    text-align: center;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+    transition: opacity 1.2s ease, transform 1.2s ease, filter 1.2s ease;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+    margin-bottom: 12px;
+  }
+
+  /* 文字显现 */
+  .line.visible {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  /* 最后一句话特效（喜极而泣） */
+  .line.climax {
+    color: #ffe7c8;
+    font-size: clamp(24px, 6vw, 40px);
+    font-weight: 600;
+    text-shadow: 0 0 24px rgba(255, 200, 130, 0.8), 0 0 50px rgba(255, 180, 100, 0.4);
+    animation: glowPulse 2.5s infinite alternate;
+  }
+
+  @keyframes glowPulse {
+    from { text-shadow: 0 0 20px rgba(255,200,130,.6); }
+    to { text-shadow: 0 0 40px rgba(255,200,130,.9), 0 0 80px rgba(255,190,110,.5); }
+  }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <!-- 1. 抖音原视频：把 vid= 后面的数字替换成你自己视频的 ID -->
+  <iframe 
+    class="douyin-player"
+    src="https://open.douyin.com/player/video?vid=你的视频ID&autoplay=1"
+    referrerpolicy="unsafe-url"
+    allowfullscreen>
+  </iframe>
+
+  <!-- 2. 叠加文字层 -->
+  <div id="textLayer"></div>
+</div>
+
+<script>
+/* ============================================================
+   ✏️ 文案编辑区：只需要修改 text 和 delay 即可
+   ============================================================ */
+const LINES = [
+  { text: "一句“我没事”，", delay: 1500 },
+  { text: "人生中能有多少次喜极而泣。", delay: 2500 },
+  { text: "长大了，我们笑着笑着就哭了。", delay: 2800 },
+  { text: "所有人都以为你无坚不摧。", delay: 2600 },
+  { text: "直到有人说：你不用没事。", delay: 2800 },
+  { text: "喜极而泣。", delay: 3000, climax: true }
+];
+
+const textLayer = document.getElementById('textLayer');
+let currentDelay = 1000;
+
+LINES.forEach((item) => {
+  currentDelay += item.delay;
+
+  setTimeout(() => {
+    const el = document.createElement('div');
+    el.className = 'line' + (item.climax ? ' climax' : '');
+    el.textContent = item.text;
+    textLayer.appendChild(el);
+
+    setTimeout(() => {
+      el.classList.add('visible');
+    }, 50);
+
+  }, currentDelay);
+});
+</script>
+
+</body>
+</html>
